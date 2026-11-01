@@ -12,6 +12,9 @@ public class MongoGameCatalog : IGameCatalog
         _jeux = database.GetCollection<Game>("jeux");
     }
 
+    public async Task<Game?> GetByTitleAsync(string titre) =>
+        await _jeux.Find(g => g.Titre == titre).FirstOrDefaultAsync();
+
     public async Task<List<Game>> GetAllAsync() =>
         await _jeux.Find(_ => true).ToListAsync();
 
@@ -34,4 +37,8 @@ public class MongoGameCatalog : IGameCatalog
             .SortByDescending(s => s.NoteMoyenne)
             .ToListAsync();
     }
+
+    // { titre: { $in: [...] } } : un aller-retour, quel que soit le nombre de jeux (pas un Find par titre).
+    public async Task<List<Game>> GetByTitlesAsync(IEnumerable<string> titres) =>
+        await _jeux.Find(Builders<Game>.Filter.In(g => g.Titre, titres)).ToListAsync();
 }
